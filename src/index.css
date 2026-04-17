@@ -1,0 +1,194 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Design tokens
+   ============================================================ */
+:root {
+  --ink-950: #060604;
+  --ink-900: #0d0c08;
+  --ink-800: #16140e;
+  --ink-700: #221f17;
+  --ink-600: #332e23;
+  --ink-500: #4d4638;
+  --ink-400: #716857;
+  --ink-300: #9f9683;
+  --ink-200: #c7bfae;
+  --ink-100: #e8e3da;
+  --ink-50:  #f5f3ef;
+
+  --saffron: #e0a44b;
+  --rose:    #c97373;
+  --jade:    #5f8a7a;
+  --twilight:#3e4a6b;
+
+  --glass-bg: rgba(22, 20, 14, 0.55);
+  --glass-brd: rgba(231, 218, 192, 0.08);
+
+  --shadow-soft: 0 10px 40px -12px rgba(0, 0, 0, 0.6),
+                 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 24px 60px -16px rgba(0, 0, 0, 0.7),
+                 0 4px 14px -4px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-feature-settings: 'ss01', 'cv11';
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(224, 164, 75, 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 50%, rgba(201, 115, 115, 0.05), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 0% 80%, rgba(95, 138, 122, 0.04), transparent 60%),
+    var(--ink-950);
+  background-attachment: fixed;
+}
+
+/* Noise overlay — gives surfaces a filmic texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+}
+
+/* ============================================================
+   Typography
+   ============================================================ */
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-optical-sizing: auto;
+  font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  letter-spacing: -0.02em;
+}
+
+.display-xl {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.display-l {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--saffron);
+}
+
+/* ============================================================
+   Glass surfaces
+   ============================================================ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--glass-brd);
+  box-shadow: var(--shadow-soft);
+}
+
+.glass-subtle {
+  background: rgba(22, 20, 14, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(231, 218, 192, 0.06);
+}
+
+/* ============================================================
+   Scrollbar
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(231, 218, 192, 0.08);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(231, 218, 192, 0.16);
+}
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+.text-balance { text-wrap: balance; }
+.text-pretty  { text-wrap: pretty; }
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(231, 218, 192, 0.04) 0%,
+    rgba(231, 218, 192, 0.10) 50%,
+    rgba(231, 218, 192, 0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+/* Focus ring — accessibility */
+:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Prevent image drag on gallery */
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Prose-like helpers */
+.hairline {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(231, 218, 192, 0.18), transparent);
+}
+
+/* Safe-area support for iOS */
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

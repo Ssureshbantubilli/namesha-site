@@ -1,0 +1,74 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Derive base path
+        id: base
+        run: |
+          # If the repo is a user/organization site (<user>.github.io),
+          # the app is served at the domain root and BASE must be "/".
+          # Otherwise it is served at /<repo>/ and BASE must be "/<repo>/".
+          REPO="${{ github.event.repository.name }}"
+          OWNER="${{ github.repository_owner }}"
+          if [ "$REPO" = "${OWNER}.github.io" ]; then
+            echo "BASE=/" >> $GITHUB_OUTPUT
+          else
+            echo "BASE=/${REPO}/" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build
+        env:
+          BASE: ${{ steps.base.outputs.BASE }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VITE_FACEBOOK_APP_ID: ${{ secrets.VITE_FACEBOOK_APP_ID }}
+          VITE_APP_OWNER: ${{ vars.VITE_APP_OWNER }}
+          VITE_PEOPLE: ${{ vars.VITE_PEOPLE }}
+          VITE_PRIMARY_LOCATION: ${{ vars.VITE_PRIMARY_LOCATION }}
+        run: npm run build
+
+      - name: Ensure SPA 404 redirect
+        run: cp dist/index.html dist/404.html || true
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
